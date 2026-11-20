@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student & Staff Portal</title>
+  <style>
+    :root {
+      --bg: #0a0e14;
+      --surface: rgba(20, 27, 36, 0.9);
+      --surface-solid: #141b24;
+      --border: rgba(255, 255, 255, 0.09);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --primary: #10b981;      /* Emerald */
+      --gold: #f59e0b;         /* Academic Gold */
+      --danger: #ef4444;
+      --whatsapp: #25d366;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html {
+      overflow-x: hidden;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      padding-bottom: 40px;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Header & Badge */
+    header {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.14) 0%, rgba(10, 14, 20, 0.95) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: clamp(14px, 3.5vw, 22px) clamp(12px, 4vw, 20px) clamp(12px, 3vw, 18px);
+      text-align: center;
+    }
+
+    .school-logo-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .school-logo {
+      width: clamp(56px, 15vw, 76px);
+      height: clamp(56px, 15vw, 76px);
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid rgba(245, 158, 11, 0.45);
+      background: var(--surface-solid);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .badge {
+      display: inline-block;
+      max-width: 100%;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--gold);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      font-size: clamp(0.64rem, 2.2vw, 0.74rem);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px clamp(8px, 2.5vw, 12px);
+      border-radius: 20px;
+      margin-bottom: 8px;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    header h1 {
+      font-size: clamp(1.15rem, 4.5vw, 1.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    header p {
+      font-size: clamp(0.78rem, 2.8vw, 0.88rem);
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      background: var(--surface-solid);
+      padding: 6px;
+      margin: 14px clamp(10px, 3.5vw, 16px);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      max-width: 680px;
+    }
+
+    @media (min-width: 712px) {
+      .tabs, .container {
+        margin-left: auto;
+        margin-right: auto;
+      }
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 9px 6px;
+      border-radius: 8px;
+      font-size: clamp(0.72rem, 2.5vw, 0.85rem);
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #052e16;
+      font-weight: 700;
+    }
+
+    /* Main Container */
+    .container {
+      padding: 0 clamp(10px, 3.5vw, 16px);
+      max-width: 680px;
+      width: 100%;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(14px, 4vw, 20px);
+      margin-bottom: 14px;
+      min-width: 0;
+    }
+
+    .card h2 {
+      font-size: clamp(0.98rem, 3.4vw, 1.12rem);
+      line-height: 1.25;
+      margin-bottom: 4px;
+      overflow-wrap: anywhere;
+    }
+
+    .card-sub {
+      font-size: clamp(0.78rem, 2.6vw, 0.84rem);
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 420px) {
+      .form-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      overflow-wrap: anywhere;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-main);
+      font-size: clamp(0.86rem, 3vw, 0.94rem);
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    input:disabled {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    /* Year & Term Filter Bar */
+    .period-filter-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 420px) {
+      .period-filter-bar {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .period-filter-bar .form-group {
+      margin-bottom: 0;
+    }
+
+    .period-filter-bar select {
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .period-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--primary);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #052e16;
+      font-size: clamp(0.88rem, 3vw, 0.95rem);
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn-primary:active {
+      opacity: 0.9;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-gold {
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 5px 9px;
+      border-radius: 7px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 5px 9px;
+      border-radius: 7px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-danger-solid {
+      background: var(--danger);
+      color: #ffffff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-whatsapp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(37, 211, 102, 0.15);
+      color: var(--whatsapp);
+      border: 1px solid rgba(37, 211, 102, 0.35);
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .btn-whatsapp:hover {
+      background: rgba(37, 211, 102, 0.25);
+    }
+
+    .btn-disabled {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: not-allowed;
+      opacity: 0.5;
+      white-space: nowrap;
+    }
+
+    /* Admin Hub Grid */
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .admin-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(12px, 3.5vw, 18px) clamp(10px, 3vw, 14px);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-width: 0;
+    }
+
+    .admin-tile:hover {
+      border-color: var(--primary);
+      background: rgba(16, 185, 129, 0.04);
+    }
+
+    .admin-tile span {
+      font-size: clamp(1.3rem, 4.5vw, 1.6rem);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .admin-tile h3 {
+      font-size: clamp(0.8rem, 2.7vw, 0.9rem);
+      font-weight: 700;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .tool-panel {
+      display: none;
+    }
+
+    .tool-panel.active {
+      display: block;
+    }
+
+    .back-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    /* Fee Status Result Box & Inline Boxes */
+    .fee-result {
+      margin-top: 16px;
+      padding: clamp(12px, 3.5vw, 16px);
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: none;
+      min-width: 0;
+    }
+
+    .fee-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: clamp(0.82rem, 2.8vw, 0.9rem);
+      overflow-wrap: anywhere;
+    }
+
+    .fee-row:last-child {
+      border-bottom: none;
+    }
+
+    .inline-update-box, .inline-history-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px dashed var(--border);
+      display: none;
+    }
+
+    .parent-history-section {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+    }
+
+    .momo-instruction-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .history-entry {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      gap: 8px;
+      overflow-wrap: anywhere;
+    }
+
+    .history-entry:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .history-meta {
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-cleared {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--primary);
+    }
+
+    .status-balance {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+    }
+
+    /* Noticeboard Items */
+    .notice-item {
+      border-left: 3px solid var(--gold);
+      padding-left: 12px;
+      margin-bottom: 18px;
+      min-width: 0;
+    }
+
+    .notice-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .notice-date {
+      font-size: 0.74rem;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .notice-title {
+      font-size: clamp(0.9rem, 3vw, 0.96rem);
+      font-weight: 700;
+      margin: 2px 0 4px;
+      overflow-wrap: anywhere;
+    }
+
+    .notice-body {
+      font-size: clamp(0.8rem, 2.7vw, 0.86rem);
+      color: var(--text-muted);
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .notice-img {
+      width: 100%;
+      max-height: clamp(160px, 36vw, 220px);
+      object-fit: cover;
+      border-radius: 8px;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-top: 10px;
+    }
+
+    .fee-table, .student-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: clamp(0.76rem, 2.5vw, 0.84rem);
+    }
+
+    .fee-table th, .fee-table td,
+    .student-table th, .student-table td {
+      text-align: left;
+      padding: 9px 7px;
+      border-bottom: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+
+    .fee-table th, .student-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.02);
+      white-space: nowrap;
+    }
+
+    .student-table tfoot td {
+      background: rgba(16, 185, 129, 0.08);
+      border-top: 1px solid rgba(16, 185, 129, 0.3);
+      border-bottom: none;
+      font-weight: 700;
+      padding: 11px 7px;
+    }
+
+    /* Roster Rows */
+    .roster-wrapper {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .roster-wrapper:last-child {
+      border-bottom: none;
+    }
+
+    .roster-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .roster-info {
+      min-width: 0;
+      flex: 1 1 180px;
+    }
+
+    .roster-info h4 {
+      font-size: 0.9rem;
+      margin-bottom: 2px;
+      overflow-wrap: anywhere;
+    }
+
+    .roster-info p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .roster-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Confirmation Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 2000;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+      animation: fadeIn 0.15s ease;
+    }
+
+    .modal-box {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(16px, 4vw, 22px);
+      max-width: 380px;
+      width: 100%;
+      max-height: 88dvh;
+      overflow-y: auto;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-box h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+      color: var(--text-main);
+      overflow-wrap: anywhere;
+    }
+
+    .modal-box p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: calc(100vw - 24px);
+      text-align: center;
+      background: var(--primary);
+      color: #052e16;
+      padding: 10px 18px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      display: none;
+      z-index: 1000;
+      overflow-wrap: anywhere;
+    }
+  </style>
+
+  <!-- Firebase Compat Scripts for Realtime Cloud Sync -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+</head>
+<body>
+
+  <header>
+    <div class="school-logo-wrap">
+      <!-- Make sure mast.jpeg is in the same folder as index.html -->
+      <img src="mast.jpeg" alt="School Crest Badge" class="school-logo" id="schoolBadgeImg" onerror="this.parentElement.style.display='none'" />
+    </div>
+    <span class="badge" id="termBadge">2026 • Term III • Portal</span>
+    <h1 id="schoolName">St. Mary's Girls' Sec. School</h1>
+    <p id="schoolMotto">Madera • Educate a Woman, Educate a Nation</p>
+  </header>
+
+  <!-- 3-Column Navigation Tabs -->
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('notices', this)">Noticeboard & Fees</button>
+    <button class="tab-btn" onclick="switchTab('parents', this)">Parents Dashboard</button>
+    <button class="tab-btn" onclick="switchTab('admin', this)">Admin Dashboard</button>
+  </nav>
+
+  <main class="container">
+
+    <!-- TAB 1: PUBLIC NOTICEBOARD & FEE STRUCTURE -->
+    <section id="tab-notices" class="tab-panel active">
+      <div class="card">
+        <h2>School Announcements & Calendar</h2>
+        <p class="card-sub" id="termDisplaySub">Term Duration: Loading...</p>
+        <div id="noticeList"></div>
+      </div>
+
+      <div class="card">
+        <h2>Official Fee Structure</h2>
+        <p class="card-sub">Pay via School Merchant Code: <strong style="color:var(--gold);">MTN MoMo #448910</strong></p>
+        <div class="table-wrap">
+          <table class="fee-table">
+            <thead>
+              <tr>
+                <th>Program / Level</th>
+                <th>Day</th>
+                <th>Boarding</th>
+              </tr>
+            </thead>
+            <tbody id="feeStructureBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PARENTS DASHBOARD -->
+    <section id="tab-parents" class="tab-panel">
+      <div id="parentLoginCard" class="card">
+        <h2>Secure Parent Portal Login</h2>
+        <p class="card-sub">Log in using your child's <strong>Student ID</strong> and the <strong>Parent PIN / Phone Number</strong> stored in the school master ledger. (Demo ID: <strong>STU-101</strong>, PIN: <strong>256772112233</strong>)</p>
+        <form onsubmit="verifyParentLogin(event)">
+          <div class="form-group">
+            <label for="parentLoginStudentId">Student ID</label>
+            <input type="text" id="parentLoginStudentId" required placeholder="e.g. STU-101" style="text-transform: uppercase;" />
+          </div>
+          <div class="form-group">
+            <label for="parentLoginPin">Parent Phone / Security PIN</label>
+            <input type="password" id="parentLoginPin" required placeholder="Enter registered phone or PIN" />
+          </div>
+          <button type="submit" class="btn-primary">Access Child's Portal</button>
+        </form>
+        <p id="parentLoginError" style="color:var(--danger); font-size:0.82rem; margin-top:10px; display:none;">Invalid Student ID or PIN. Please check with the school office.</p>
+      </div>
+
+      <div id="parentDashboard" style="display:none;">
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:12px 16px; margin-bottom:14px;">
+          <span style="font-size:0.85rem; color:var(--primary);"><strong>Secure Parent Session Active</strong></span>
+          <button type="button" class="btn-secondary" onclick="logoutParent()" style="padding:6px 12px; font-size:0.75rem;">Lock Session</button>
+        </div>
+
+        <div class="card">
+          <h2>My Child's Fee Status</h2>
+          <p class="card-sub">Select Academic Year and Term to inspect fee records and payment history.</p>
+          
+          <div class="period-filter-bar">
+            <div class="form-group">
+              <label for="parentYearSelect">Academic Year</label>
+              <select id="parentYearSelect" class="year-selector" onchange="onParentPeriodChange()"></select>
+            </div>
+            <div class="form-group">
+              <label for="parentTermSelect">Term</label>
+              <select id="parentTermSelect" class="term-selector" onchange="onParentPeriodChange()">
+                <option value="Term I">Term I</option>
+                <option value="Term II">Term II</option>
+                <option value="Term III">Term III</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="parentFeeResultBox" class="fee-result" style="display:block; margin-top:0;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ADMIN & BURSAR DASHBOARD -->
+    <section id="tab-admin" class="tab-panel">
+      <div id="adminLoginCard" class="card">
+        <h2>Bursar & Staff Login</h2>
+        <p class="card-sub">Enter staff PIN to unlock management tools. (Demo PIN: <strong>1234</strong>)</p>
+        <div class="form-group">
+          <input type="password" id="adminPinInput" inputmode="numeric" placeholder="Enter 4-digit PIN" />
+        </div>
+        <button class="btn-primary" onclick="verifyAdminPin()">Unlock Dashboard</button>
+        <p id="pinError" style="color:var(--danger); font-size:0.82rem; margin-top:10px; display:none;">Incorrect PIN. Try 1234.</p>
+      </div>
+
+      <div id="adminDashboard" style="display:none;">
+        <div id="adminMenuHub">
+          <div class="card" style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; margin-bottom:14px; gap:8px; flex-wrap:wrap;">
+            <div>
+              <span style="font-size:0.85rem; color:var(--gold); display:block;"><strong>Staff Mode Active</strong></span>
+              <span id="hubPeriodSummary" style="font-size:0.75rem; color:var(--text-muted);">Viewing: 2026 • Term III</span>
+            </div>
+            <button class="btn-secondary" onclick="logoutAdmin()" style="padding:6px 12px; font-size:0.75rem;">Lock Session</button>
+          </div>
+
+          <p class="card-sub" style="margin-bottom:12px;">Select an administrative module to open:</p>
+          
+          <div class="admin-grid">
+            <div class="admin-tile" onclick="openTool('tool-data')"><span>🗂️</span><h3>Student Data Master Ledger</h3></div>
+            <div class="admin-tile" onclick="openTool('tool-admin-settings')"><span>⚙️</span><h3>Admin Settings</h3></div>
+            <div class="admin-tile" onclick="openTool('tool-fees')"><span>📊</span><h3>Fee Checker & Update</h3></div>
+            <div class="admin-tile" onclick="openTool('tool-register')"><span>📝</span><h3>New Student Registration</h3></div>
+            <div class="admin-tile" onclick="openTool('tool-student-list')"><span>📋</span><h3>Student List</h3></div>
+            <div class="admin-tile" onclick="openTool('tool-roster')"><span>💳</span><h3>Student Fee Roster</h3></div>
+            <div class="admin-tile" onclick="openTool('tool-publish')"><span>📢</span><h3>Publish Notice</h3></div>
+            <div class="admin-tile" onclick="openTool('tool-manage-notices')"><span>🗑️</span><h3>Manage Notices</h3></div>
+          </div>
+        </div>
+
+        <!-- MODULE 1: DATA MODULE WITH PIN & PHONE MANAGEMENT -->
+        <div id="tool-data" class="tool-panel card">
+          <div class="back-bar">
+            <h2>Student Data Master Ledger & Parent PINs</h2>
+            <button class="btn-secondary" onclick="closeTools()">← Menu</button>
+          </div>
+          <p class="card-sub">Inspect student records, update registered parent phone numbers/PINs, or click any row for full profile details.</p>
+          
+          <div class="period-filter-bar">
+            <div class="form-group">
+              <label for="dataYearSelect">Academic Year</label>
+              <select id="dataYearSelect" class="year-selector" onchange="onPeriodSelectorChange(this.value, document.getElementById('dataTermSelect').value)"></select>
+            </div>
+            <div class="form-group">
+              <label for="dataTermSelect">Term</label>
+              <select id="dataTermSelect" class="term-selector" onchange="onPeriodSelectorChange(document.getElementById('dataYearSelect').value, this.value)">
+                <option value="Term I">Term I</option>
+                <option value="Term II">Term II</option>
+                <option value="Term III">Term III</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="student-table">
+              <thead>
+                <tr>
+                  <th>Student ID & Name</th>
+                  <th>Class / Program</th>
+                  <th>Parent Phone / PIN</th>
+                  <th>Fee Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="masterDataTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- MODULE 2: ADMIN SETTINGS -->
+        <div id="tool-admin-settings" class="tool-panel card">
+          <div class="back-bar">
+            <h2>Admin Settings & Term Management</h2>
+            <button class="btn-secondary" onclick="closeTools()">← Menu</button>
+          </div>
+          <div class="card" style="background:var(--bg); margin-bottom:14px;">
+            <h3 style="font-size:0.95rem; margin-bottom:4px; color:var(--gold);">Academic Years & Term Setup</h3>
+            <form onsubmit="addNewAcademicYear(event)" style="margin-bottom:14px; padding-bottom:14px; border-bottom:1px dashed var(--border);">
+              <label for="newYearInput">Add New Academic Year</label>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <input type="text" id="newYearInput" pattern="[0-9]{4}" maxlength="4" inputmode="numeric" required placeholder="e.g. 2027" style="flex:1 1 140px;" />
+                <button type="submit" class="btn-primary" style="width:auto; flex:0 0 auto; margin-top:0; padding:11px 16px;">+ Add Year</button>
+              </div>
+              <p id="availableYearsText" style="font-size:0.75rem; color:var(--text-muted); margin-top:6px;"></p>
+            </form>
+            <form onsubmit="updateTermSettings(event)">
+              <div class="form-row">
+                <div class="form-group"><label>Active Year</label><select id="settingsActiveYearSelect" class="year-selector"></select></div>
+                <div class="form-group"><label>Active Term</label><select id="settingsActiveTermSelect"><option value="Term I">Term I</option><option value="Term II">Term II</option><option value="Term III">Term III</option></select></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label>Start Date</label><input type="date" id="termStartInput" required /></div>
+                <div class="form-group"><label>End Date</label><input type="date" id="termEndInput" required /></div>
+              </div>
+              <button type="submit" class="btn-primary" style="width:100%; margin-top:4px;">Save Term Dates</button>
+            </form>
+          </div>
+          <div class="card" style="background:var(--bg); margin-bottom:14px;">
+            <h3 style="font-size:0.95rem; margin-bottom:4px; color:var(--gold);">Change Bursar PIN</h3>
+            <form onsubmit="updateAdminPin(event)">
+              <div class="form-row">
+                <div class="form-group"><label>Current PIN</label><input type="password" id="currentPin" inputmode="numeric" required placeholder="Current PIN" /></div>
+                <div class="form-group"><label>New PIN</label><input type="password" id="newPin" inputmode="numeric" required placeholder="New 4-digit PIN" /></div>
+              </div>
+              <button type="submit" class="btn-secondary" style="width:100%; margin-top:6px;">Update PIN</button>
+            </form>
+          </div>
+          <div class="card" style="background:var(--bg); margin-bottom:14px;">
+            <h3 style="font-size:0.95rem; margin-bottom:4px; color:var(--gold);">Edit Official Fee Structure</h3>
+            <div id="feeStructureEditorForm"></div>
+          </div>
+          <div class="card" style="background:var(--bg);">
+            <h3 style="font-size:0.95rem; margin-bottom:4px; color:var(--gold);">Firebase Cloud Sync Configuration</h3>
+            <form onsubmit="saveFirebaseConfig(event)">
+              <div class="form-group"><label>Firebase Database URL</label><input type="url" id="firebaseDbUrl" placeholder="https://your-app-default-rtdb.firebaseio.com" /></div>
+              <button type="submit" class="btn-primary" style="margin-top:4px;">Connect & Sync</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- TOOL 1: FEE CHECKER -->
+        <div id="tool-fees" class="tool-panel card">
+          <div class="back-bar">
+            <h2>Student Fee Checker & Update</h2>
+            <button class="btn-secondary" onclick="closeTools()">← Menu</button>
+          </div>
+          <div class="period-filter-bar">
+            <div class="form-group"><label>Academic Year</label><select id="feeCheckerYearSelect" class="year-selector" onchange="onPeriodSelectorChange(this.value, document.getElementById('feeCheckerTermSelect').value)"></select></div>
+            <div class="form-group"><label>Term</label><select id="feeCheckerTermSelect" class="term-selector" onchange="onPeriodSelectorChange(document.getElementById('feeCheckerYearSelect').value, this.value)"><option value="Term I">Term I</option><option value="Term II">Term II</option><option value="Term III">Term III</option></select></div>
+          </div>
+          <div class="form-group"><input type="text" id="studentIdInput" placeholder="Enter Student ID (e.g. STU-101)" style="text-transform: uppercase;" /></div>
+          <button class="btn-primary" onclick="lookupFees()">Check Balance</button>
+          <div id="feeResultBox" class="fee-result"></div>
+        </div>
+
+        <!-- TOOL 2: REGISTRATION -->
+        <div id="tool-register" class="tool-panel card">
+          <div class="back-bar">
+            <h2>New Student Registration</h2>
+            <button class="btn-secondary" onclick="closeTools()">← Menu</button>
+          </div>
+          <form id="admissionForm" onsubmit="submitRegistration(event)">
+            <div class="period-filter-bar">
+              <div class="form-group"><label>Target Year *</label><select id="regYearSelect" class="year-selector"></select></div>
+              <div class="form-group"><label>Target Term *</label><select id="regTermSelect" class="term-selector"><option value="Term I">Term I</option><option value="Term II">Term II</option><option value="Term III">Term III</option></select></div>
+            </div>
+            <div class="form-group"><label>Full Name *</label><input type="text" id="studentName" required placeholder="e.g. Akello Grace" /></div>
+            <div class="form-group">
+              <label>Class / Course *</label>
+              <select id="studentCourse" required>
+                <option value="">-- Select Class --</option>
+                <option value="Senior One (S.1)">Senior One (S.1)</option>
+                <option value="Senior Two / Three (S.2 - S.3)">Senior Two / Three (S.2 - S.3)</option>
+                <option value="Senior Five (S.5)">Senior Five (S.5)</option>
+                <option value="Certificate in ICT">Certificate in ICT</option>
+                <option value="Certificate in Tailoring">Certificate in Tailoring</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Section *</label><select id="studySection" required><option value="Day">Day Section</option><option value="Boarding">Boarding Section</option></select></div>
+              <div class="form-group"><label>Initial Paid (UGX)</label><input type="number" id="initialPaid" min="0" value="0" /></div>
+            </div>
+            <div class="form-group"><label>Parent Phone / Security PIN *</label><input type="text" id="parentPhone" required placeholder="e.g. 256772112233" /></div>
+            <div class="form-group"><label>Previous School (Optional)</label><input type="text" id="prevSchool" placeholder="e.g. Soroti Primary" /></div>
+            <button type="submit" class="btn-primary">Register Student</button>
+          </form>
+        </div>
+
+        <!-- TOOL 3: STUDENT LIST -->
+        <div id="tool-student-list" class="tool-panel card">
+          <div class="back-bar">
+            <h2>Registered Student List</h2>
+            <button class="btn-secondary" onclick="closeTools()">← Menu</button>
+          </div>
+          <div class="period-filter-bar">
+            <div class="form-group"><label>Academic Year</label><select id="listYearSelect" class="year-selector" onchange="onPeriodSelectorChange(this.value, document.getElementById('listTermSelect').value)"></select></div>
+            <div class="form-group"><label>Term</label><select id="listTermSelect" class="term-selector" onchange="onPeriodSelectorChange(document.getElementById('listYearSelect').value, this.value)"><option value="Term I">Term I</option><option value="Term II">Term II</option><option value="Term III">Term III</option></select></div>
+          </div>
+          <div class="table-wrap">
+            <table class="student-table">
+              <thead><tr><th>Student</th><th>Status</th><th>Fees Paid</th><th>Balance Due</th></tr></thead>
+              <tbody id="studentListTableBody"></tbody>
+              <tfoot id="studentListTableFoot"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- TOOL 4: ROSTER -->
+        <div id="tool-roster" class="tool-panel card">
+          <div class="back-bar">
+            <h2>Student Fee Roster & Reminders</h2>
+            <button class="btn-secondary" onclick="closeTools()">← Menu</button>
+          </div>
+          <div class="period-filter-bar">
+            <div class="form-group"><label>Academic Year</label><select id="rosterYearSelect" class="year-selector" onchange="onPeriodSelectorChange(this.value, document.getElementById('rosterTermSelect').value)"></select></div>
+            <div class="form-group"><label>Term</label><select id="rosterTermSelect" class="term-selector" onchange="onPeriodSelectorChange(document.getElementById('rosterYearSelect').value, this.value)"><option value="Term I">Term I</option><option value="Term II">Term II</option><option value="Term III">Term III</option></select></div>
+          </div>
+          <div id="adminStudentRoster"></div>
+        </div>
+
+        <!-- TOOL 5: PUBLISH NOTICE WITH IMAGE -->
+        <div id="tool-publish" class="tool-panel card">
+          <div class="back-bar">
+            <h2>Publish Noticeboard Update</h2>
+            <button class="btn-secondary" onclick="closeTools()">← Menu</button>
+          </div>
+          <form id="noticeForm" onsubmit="publishAnnouncement(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Category Tag *</label>
+                <select id="noticeTag">
+                  <option value="General">General</option>
+                  <option value="Urgent">Urgent</option>
+                  <option value="Admissions">Admissions</option>
+                  <option value="Exams">Exams</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Date Label *</label>
+                <input type="text" id="noticeDateInput" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Headline *</label>
+              <input type="text" id="noticeTitleInput" required placeholder="e.g. Sports Day Photos & Highlights" />
+            </div>
+            <div class="form-group">
+              <label>Details *</label>
+              <textarea id="noticeBodyInput" rows="3" required placeholder="Write announcement details here..."></textarea>
+            </div>
+            <div class="form-group">
+              <label>Image URL (Optional)</label>
+              <input type="url" id="noticeImageInput" placeholder="https://example.com/photo.jpg" />
+            </div>
+            <button type="submit" class="btn-primary">Publish to Noticeboard</button>
+          </form>
+        </div>
+
+        <!-- TOOL 6: MANAGE NOTICES -->
+        <div id="tool-manage-notices" class="tool-panel card">
+          <div class="back-bar">
+            <h2>Manage Noticeboard</h2>
+            <button class="btn-secondary" onclick="closeTools()">← Menu</button>
+          </div>
+          <div id="adminNoticeList"></div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="modal-overlay">
+    <div class="modal-box">
+      <h3 id="confirmModalTitle">Confirm Action</h3>
+      <p id="confirmModalMessage">Are you sure you want to proceed?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeConfirmModal()">Cancel</button>
+        <button type="button" class="btn-danger-solid" id="confirmModalProceedBtn">Yes, Proceed</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Details Modal -->
+  <div id="studentDetailModal" class="modal-overlay">
+    <div class="modal-box" style="max-width:480px;">
+      <h3 id="modalStudentName" style="color:var(--primary); margin-bottom:12px;">Student Details</h3>
+      <div id="modalStudentContent" style="font-size:0.88rem; line-height:1.6; margin-bottom:18px;"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeStudentDetailModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const SCHOOL_CONFIG = {
+      name: "St. Mary's Girls' Sec. School",
+      motto: "Madera • Educate a Woman, Educate a Nation",
+      defaultPin: "1234",
+      currency: "UGX"
+    };
+
+    const TERMS_LIST = ["Term I", "Term II", "Term III"];
+
+    let portalAdminPin = localStorage.getItem("portal_admin_pin") || SCHOOL_CONFIG.defaultPin;
+    let activeLoggedInStudentId = null;
+
+    let TERM_SETTINGS = JSON.parse(localStorage.getItem("portal_term_settings")) || {
+      activeYear: "2026",
+      activeTerm: "Term III",
+      startDate: "2026-09-01",
+      endDate: "2026-12-15"
+    };
+
+    let FEE_STRUCTURE = JSON.parse(localStorage.getItem("portal_fee_structure")) || [
+      { level: "O-Level (S.1 - S.4)", day: "320000", boarding: "650000" },
+      { level: "A-Level (S.5 - S.6)", day: "380000", boarding: "720000" },
+      { level: "Vocational / ICT", day: "350000", boarding: "600000" }
+    ];
+
+    const DEFAULT_ACADEMIC_DATA = {
+      "2026": {
+        "Term I": {
+          "STU-101": {
+            name: "Okello Brian",
+            class: "Senior Two (S.2) - Boarding",
+            regDate: "04 Feb 2026",
+            totalBilled: 650000,
+            amountPaid: 650000,
+            phone: "256772112233",
+            prevSchool: "Soroti Central Primary",
+            lastUpdated: "18 Mar 2026",
+            history: [{ timestamp: "04 Feb 2026 • 10:00 AM", note: "Term I Full Fees Paid", delta: 650000, totalAfter: 650000 }]
+          }
+        },
+        "Term II": {
+          "STU-101": {
+            name: "Okello Brian",
+            class: "Senior Two (S.2) - Boarding",
+            regDate: "25 May 2026",
+            totalBilled: 650000,
+            amountPaid: 650000,
+            phone: "256772112233",
+            prevSchool: "Soroti Central Primary",
+            lastUpdated: "12 Jul 2026",
+            history: [{ timestamp: "25 May 2026 • 09:30 AM", note: "Term II Fees Paid", delta: 650000, totalAfter: 650000 }]
+          }
+        },
+        "Term III": {
+          "STU-101": {
+            name: "Okello Brian",
+            class: "Senior Two (S.2) - Boarding",
+            regDate: "02 Sep 2026",
+            totalBilled: 650000,
+            amountPaid: 400000,
+            phone: "256772112233",
+            prevSchool: "Soroti Central Primary",
+            lastUpdated: "10 Nov 2026",
+            history: [{ timestamp: "02 Sep 2026 • 09:15 AM", note: "Initial Registration Payment", delta: 400000, totalAfter: 400000 }]
+          },
+          "STU-102": {
+            name: "Amoding Sarah",
+            class: "Certificate in ICT - Day",
+            regDate: "11 Nov 2026",
+            totalBilled: 350000,
+            amountPaid: 200000,
+            phone: "256783445566",
+            prevSchool: "Soroti High",
+            lastUpdated: "11 Nov 2026",
+            history: [{ timestamp: "11 Nov 2026 • 11:05 AM", note: "Initial Registration Payment", delta: 200000, totalAfter: 200000 }]
+          }
+        }
+      }
+    };
+
+    const DEFAULT_ANNOUNCEMENTS = [
+      {
+        date: "12 Nov 2026 • Urgent",
+        title: "End of Term III Examinations Timetable",
+        body: "All candidates and continuing classes begin promotional exams next Monday at 8:00 AM. Ensure fee balances are cleared at the Bursar's office.",
+        image: ""
+      },
+      {
+        date: "05 Nov 2026 • Admissions",
+        title: "Early Registration Open for 2027 Intake",
+        body: "Parents registering new S.1, S.5, and Vocational students receive a free school uniform badge upon reporting.",
+        image: ""
+      }
+    ];
+
+    function loadAcademicData() {
+      const savedHierarchy = localStorage.getItem("portal_academic_data");
+      if (savedHierarchy) {
+        try {
+          const parsed = JSON.parse(savedHierarchy);
+          if (parsed && typeof parsed === "object" && Object.keys(parsed).length > 0) {
+            return normalizeAcademicData(parsed);
+          }
+        } catch (e) { console.error(e); }
+      }
+      return normalizeAcademicData(JSON.parse(JSON.stringify(DEFAULT_ACADEMIC_DATA)));
+    }
+
+    function normalizeAcademicData(dataObj) {
+      Object.keys(dataObj).forEach(yr => {
+        if (!dataObj[yr] || typeof dataObj[yr] !== "object") dataObj[yr] = {};
+        TERMS_LIST.forEach(t => {
+          if (!dataObj[yr][t] || typeof dataObj[yr][t] !== "object") dataObj[yr][t] = {};
+        });
+      });
+      return dataObj;
+    }
+
+    let ACADEMIC_DATA = loadAcademicData();
+    let ANNOUNCEMENTS = JSON.parse(localStorage.getItem("portal_notices")) || DEFAULT_ANNOUNCEMENTS;
+    let ARCHIVED_TERMS = JSON.parse(localStorage.getItem("portal_archived_terms")) || [];
+
+    let viewYear = TERM_SETTINGS.activeYear;
+    let viewTerm = TERM_SETTINGS.activeTerm;
+
+    function getTermStudentRecords(year = viewYear, term = viewTerm) {
+      if (!ACADEMIC_DATA[year]) ACADEMIC_DATA[year] = { "Term I": {}, "Term II": {}, "Term III": {} };
+      if (!ACADEMIC_DATA[year][term]) ACADEMIC_DATA[year][term] = {};
+      return ACADEMIC_DATA[year][term];
+    }
+
+    let firebaseDbUrl = localStorage.getItem("portal_firebase_db_url") || "";
+    let firebaseDatabase = null;
+
+    function initFirebase() {
+      if (!firebaseDbUrl) return;
+      try {
+        if (!firebase.apps.length) firebase.initializeApp({ databaseURL: firebaseDbUrl });
+        firebaseDatabase = firebase.database();
+        firebaseDatabase.ref("portal_data").once("value", (snapshot) => {
+          const remoteData = snapshot.val();
+          if (remoteData) {
+            if (remoteData.academicData) ACADEMIC_DATA = normalizeAcademicData(remoteData.academicData);
+            if (remoteData.notices) ANNOUNCEMENTS = remoteData.notices;
+            renderAll();
+          }
+        });
+      } catch (e) { console.error(e); }
+    }
+
+    function syncStorage() {
+      ACADEMIC_DATA = normalizeAcademicData(ACADEMIC_DATA);
+      localStorage.setItem("portal_academic_data", JSON.stringify(ACADEMIC_DATA));
+      localStorage.setItem("portal_notices", JSON.stringify(ANNOUNCEMENTS));
+      localStorage.setItem("portal_term_settings", JSON.stringify(TERM_SETTINGS));
+      localStorage.setItem("portal_fee_structure", JSON.stringify(FEE_STRUCTURE));
+
+      if (firebaseDatabase) {
+        firebaseDatabase.ref("portal_data").set({
+          academicData: ACADEMIC_DATA, notices: ANNOUNCEMENTS,
+          termSettings: TERM_SETTINGS, feeStructure: FEE_STRUCTURE
+        }).catch(err => console.error(err));
+      }
+      renderAll();
+    }
+
+    initFirebase();
+
+    document.getElementById("schoolName").textContent = SCHOOL_CONFIG.name;
+    document.getElementById("schoolMotto").textContent = SCHOOL_CONFIG.motto;
+
+    function updateTermBadgeDisplay() {
+      document.getElementById("termBadge").textContent = `${TERM_SETTINGS.activeYear} • ${TERM_SETTINGS.activeTerm} • Portal`;
+      document.getElementById("termDisplaySub").textContent = `${TERM_SETTINGS.activeTerm} (${TERM_SETTINGS.activeYear}) Duration: ${TERM_SETTINGS.startDate} to ${TERM_SETTINGS.endDate}`;
+      const hubSummary = document.getElementById("hubPeriodSummary");
+      if (hubSummary) hubSummary.textContent = `Active Period: ${TERM_SETTINGS.activeYear} • ${TERM_SETTINGS.activeTerm}`;
+    }
+    updateTermBadgeDisplay();
+
+    function populatePeriodSelectors() {
+      const years = Object.keys(ACADEMIC_DATA).sort((a, b) => Number(b) - Number(a));
+      if (!years.includes(viewYear)) viewYear = years[0] || TERM_SETTINGS.activeYear;
+
+      const optionsHtml = years.map(yr => `<option value="${yr}">${yr} Academic Year</option>`).join("");
+      document.querySelectorAll(".year-selector").forEach(sel => {
+        sel.innerHTML = optionsHtml;
+        sel.value = sel.id === "settingsActiveYearSelect" ? TERM_SETTINGS.activeYear : viewYear;
+      });
+
+      document.querySelectorAll(".term-selector").forEach(sel => { sel.value = viewTerm; });
+      const settingsTermSel = document.getElementById("settingsActiveTermSelect");
+      if (settingsTermSel) settingsTermSel.value = TERM_SETTINGS.activeTerm;
+
+      const availYearsEl = document.getElementById("availableYearsText");
+      if (availYearsEl) availYearsEl.textContent = `Configured Years: ${years.join(", ")}`;
+    }
+
+    function onPeriodSelectorChange(selectedYear, selectedTerm) {
+      if (selectedYear && ACADEMIC_DATA[selectedYear]) viewYear = selectedYear;
+      if (selectedTerm && TERMS_LIST.includes(selectedTerm)) viewTerm = selectedTerm;
+      populatePeriodSelectors();
+      renderMasterDataTable();
+      renderStudentListTable();
+      renderAdminLists();
+    }
+
+    function getCurrentDateStr() {
+      return new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+    }
+
+    function getCurrentTimestamp() {
+      const now = new Date();
+      return `${now.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })} • ${now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true })}`;
+    }
+
+    document.getElementById("noticeDateInput").value = getCurrentDateStr();
+
+    function formatMoney(num) {
+      return `${SCHOOL_CONFIG.currency} ${Number(num).toLocaleString()}`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.style.display = "block";
+      setTimeout(() => { toast.style.display = "none"; }, 2600);
+    }
+
+    let pendingConfirmAction = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById("confirmModalTitle").textContent = title;
+      document.getElementById("confirmModalMessage").textContent = message;
+      pendingConfirmAction = onConfirm;
+      document.getElementById("confirmModal").classList.add("active");
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("confirmModal").classList.remove("active");
+      pendingConfirmAction = null;
+    }
+
+    document.getElementById("confirmModalProceedBtn").addEventListener("click", () => {
+      if (typeof pendingConfirmAction === "function") pendingConfirmAction();
+      closeConfirmModal();
+    });
+
+    function openStudentDetailModal(id) {
+      const records = getTermStudentRecords(viewYear, viewTerm);
+      const s = records[id];
+      if (!s) return;
+      const bal = Math.max(0, s.totalBilled - s.amountPaid);
+      const isCleared = bal <= 0;
+
+      document.getElementById("modalStudentName").textContent = `${s.name} (${id})`;
+      document.getElementById("modalStudentContent").innerHTML = `
+        <p><strong>Academic Period:</strong> <span style="color:var(--gold);">${viewYear} • ${viewTerm}</span></p>
+        <p><strong>Class/Program:</strong> ${s.class}</p>
+        <p><strong>Registration Date:</strong> ${s.regDate || "N/A"}</p>
+        <p><strong>Fee Status:</strong> <span class="status-pill ${isCleared ? 'status-cleared' : 'status-balance'}">${isCleared ? 'CLEARED' : 'BALANCE DUE'}</span></p>
+        <p><strong>Total Term Fees:</strong> ${formatMoney(s.totalBilled)}</p>
+        <p><strong>Amount Paid:</strong> <span style="color:var(--primary);">${formatMoney(s.amountPaid)}</span></p>
+        <p><strong>Balance Due:</strong> <span style="color:${isCleared ? 'var(--primary)' : 'var(--danger)'};">${formatMoney(bal)}</span></p>
+        <p><strong>Parent Phone / PIN:</strong> ${s.phone || "N/A"}</p>
+      `;
+      document.getElementById("studentDetailModal").classList.add("active");
+    }
+
+    function closeStudentDetailModal() {
+      document.getElementById("studentDetailModal").classList.remove("active");
+    }
+
+    function renderFeeStructures() {
+      document.getElementById("feeStructureBody").innerHTML = FEE_STRUCTURE.map(row => `
+        <tr><td>${row.level}</td><td>${formatMoney(row.day)}</td><td>${formatMoney(row.boarding)}</td></tr>
+      `).join("");
+
+      document.getElementById("feeStructureEditorForm").innerHTML = `
+        <form onsubmit="saveFeeStructure(event)">
+          ${FEE_STRUCTURE.map((row, idx) => `
+            <div style="margin-bottom:10px; border-bottom:1px solid var(--border); padding-bottom:8px;">
+              <strong style="font-size:0.85rem; color:var(--text-main);">${row.level}</strong>
+              <div class="form-row" style="margin-top:6px;">
+                <div class="form-group" style="margin-bottom:0;"><label>Day (UGX)</label><input type="number" id="feeDay-${idx}" value="${row.day}" required min="0" /></div>
+                <div class="form-group" style="margin-bottom:0;"><label>Boarding (UGX)</label><input type="number" id="feeBoarding-${idx}" value="${row.boarding}" required min="0" /></div>
+              </div>
+            </div>
+          `).join("")}
+          <button type="submit" class="btn-primary" style="margin-top:8px;">Save Fee Structure</button>
+        </form>
+      `;
+    }
+
+    function renderAnnouncements() {
+      const container = document.getElementById("noticeList");
+      if (ANNOUNCEMENTS.length === 0) {
+        container.innerHTML = `<p style="color:var(--text-muted); font-size:0.85rem;">No announcements posted at the moment.</p>`;
+        return;
+      }
+      container.innerHTML = ANNOUNCEMENTS.map(item => `
+        <div class="notice-item">
+          <div class="notice-date">${item.date}</div>
+          <div class="notice-title">${item.title}</div>
+          <div class="notice-body">${item.body}</div>
+          ${item.image ? `<img src="${item.image}" alt="Notice image" class="notice-img" onerror="this.style.display='none'" />` : ''}
+        </div>
+      `).join("");
+    }
+
+    function renderMasterDataTable() {
+      const tbody = document.getElementById("masterDataTableBody");
+      const records = getTermStudentRecords(viewYear, viewTerm);
+      const ids = Object.keys(records);
+
+      if (ids.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--text-muted); text-align:center;">No student records found in <strong>${viewYear} • ${viewTerm}</strong>.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = ids.map(id => {
+        const s = records[id];
+        const bal = Math.max(0, s.totalBilled - s.amountPaid);
+        const isCleared = bal <= 0;
+        const phoneVal = s.phone || "";
+
+        return `
+          <tr>
+            <td>
+              <strong>${id}</strong><br>
+              <span style="font-size:0.85rem; color:var(--text-main);">${s.name}</span>
+            </td>
+            <td style="font-size:0.8rem; color:var(--text-muted);">${s.class}</td>
+            <td>
+              <input type="text" id="masterPhone-${id}" value="${phoneVal}" placeholder="Enter PIN/Phone" style="padding:6px 8px; font-size:0.8rem; width:100%; min-width:110px; max-width:140px;" onchange="updateStudentPhone('${id}', this.value)" title="Changes save automatically on edit" />
+            </td>
+            <td><span class="status-pill ${isCleared ? 'status-cleared' : 'status-balance'}">${isCleared ? 'CLEARED' : 'BALANCE DUE'}</span></td>
+            <td>
+              <button type="button" class="btn-secondary" style="padding:5px 8px; font-size:0.75rem;" onclick="openStudentDetailModal('${id}')">View</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function updateStudentPhone(id, newPhone) {
+      const records = getTermStudentRecords(viewYear, viewTerm);
+      if (records[id]) {
+        records[id].phone = newPhone.trim();
+        syncStorage();
+        showToast(`Updated Parent PIN/Phone for ${id}`);
+      }
+    }
+
+    function renderAll() {
+      updateTermBadgeDisplay();
+      populatePeriodSelectors();
+      renderAnnouncements();
+      renderFeeStructures();
+      renderMasterDataTable();
+      renderAdminLists();
+      renderStudentListTable();
+    }
+
+    renderAll();
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(`tab-${tabName}`).classList.add("active");
+    }
+
+    function verifyParentLogin(e) {
+      e.preventDefault();
+      const studentIdInput = document.getElementById("parentLoginStudentId").value.trim().toUpperCase();
+      const parentPinInput = document.getElementById("parentLoginPin").value.trim();
+      const errorEl = document.getElementById("parentLoginError");
+
+      let foundRecord = null;
+      let matchedYear = viewYear;
+      let matchedTerm = viewTerm;
+
+      for (const yr of Object.keys(ACADEMIC_DATA)) {
+        for (const trm of TERMS_LIST) {
+          const recs = ACADEMIC_DATA[yr][trm];
+          if (recs && recs[studentIdInput]) {
+            const student = recs[studentIdInput];
+            if (student.phone && student.phone === parentPinInput) {
+              foundRecord = student;
+              matchedYear = yr;
+              matchedTerm = trm;
+              break;
+            }
+          }
+        }
+        if (foundRecord) break;
+      }
+
+      if (foundRecord) {
+        errorEl.style.display = "none";
+        activeLoggedInStudentId = studentIdInput;
+        viewYear = matchedYear;
+        viewTerm = matchedTerm;
+
+        document.getElementById("parentLoginCard").style.display = "none";
+        document.getElementById("parentDashboard").style.display = "block";
+        document.getElementById("parentLoginStudentId").value = "";
+        document.getElementById("parentLoginPin").value = "";
+
+        populatePeriodSelectors();
+        renderParentFeeResult();
+        showToast("Secure Parent Access Granted");
+      } else {
+        errorEl.style.display = "block";
+      }
+    }
+
+    function logoutParent() {
+      activeLoggedInStudentId = null;
+      document.getElementById("parentDashboard").style.display = "none";
+      document.getElementById("parentLoginCard").style.display = "block";
+      document.getElementById("parentFeeResultBox").innerHTML = "";
+      showToast("Parent Session Locked");
+    }
+
+    function onParentPeriodChange() {
+      viewYear = document.getElementById("parentYearSelect").value || viewYear;
+      viewTerm = document.getElementById("parentTermSelect").value || viewTerm;
+      renderParentFeeResult();
+    }
+
+    function renderParentFeeResult() {
+      if (!activeLoggedInStudentId) return;
+      const resultBox = document.getElementById("parentFeeResultBox");
+      const records = getTermStudentRecords(viewYear, viewTerm);
+      const record = records[activeLoggedInStudentId];
+
+      if (!record) {
+        resultBox.innerHTML = `
+          <div class="period-pill">📅 ${viewYear} • ${viewTerm}</div>
+          <p style="color:var(--danger); font-size:0.9rem; margin-top:10px;">No fee record found for Student ID <strong>${activeLoggedInStudentId}</strong> in <strong>${viewYear} • ${viewTerm}</strong>.</p>
+        `;
+        return;
+      }
+
+      const balance = Math.max(0, record.totalBilled - record.amountPaid);
+      const isCleared = balance <= 0;
+      const historyList = Array.isArray(record.history) ? record.history : [];
+
+      const historyHtml = historyList.length === 0
+        ? `<p style="font-size:0.8rem; color:var(--text-muted);">No payment entries logged yet for this term.</p>`
+        : historyList.map(h => {
+            const isPositive = h.delta >= 0;
+            return `
+              <div class="history-entry">
+                <div>
+                  <strong style="font-size:0.8rem;">${h.note}</strong>
+                  <div class="history-meta">${h.timestamp}</div>
+                </div>
+                <div style="text-align:right;">
+                  <strong style="color:${isPositive ? 'var(--primary)' : 'var(--danger)'};">${isPositive ? '+' : '-'}${formatMoney(Math.abs(h.delta))}</strong>
+                  <div class="history-meta">Cumulative Paid: ${formatMoney(h.totalAfter)}</div>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+      const whatsappMsg = encodeURIComponent(`Hello St. Jude High School, I am inquiring about the fee balance for my child ${record.name} (${activeLoggedInStudentId}) for ${viewYear} ${viewTerm}. Current balance due is ${formatMoney(balance)}.`);
+      const whatsappUrl = `https://wa.me/256770716811?text=${whatsappMsg}`;
+
+      resultBox.innerHTML = `
+        <div class="period-pill">📅 ${viewYear} • ${viewTerm}</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+          <strong style="font-size:1.02rem;">${record.name} (${activeLoggedInStudentId})</strong>
+          <span class="status-pill ${isCleared ? 'status-cleared' : 'status-balance'}">${isCleared ? 'CLEARED' : 'BALANCE DUE'}</span>
+        </div>
+        <div class="fee-row"><span style="color:var(--text-muted)">Class / Program:</span><span>${record.class}</span></div>
+        <div class="fee-row"><span style="color:var(--text-muted)">Total Term Fees:</span><span>${formatMoney(record.totalBilled)}</span></div>
+        <div class="fee-row"><span style="color:var(--text-muted)">Amount Paid:</span><span style="color:var(--primary); font-weight:600;">${formatMoney(record.amountPaid)}</span></div>
+        <div class="fee-row"><strong>Remaining Balance:</strong><strong style="color:${isCleared ? 'var(--primary)' : 'var(--danger)'}">${formatMoney(balance)}</strong></div>
+        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:8px;">Last verified by School Bursar: ${record.lastUpdated || "N/A"}</div>
+
+        <div class="parent-history-section">
+          <h4 style="font-size:0.85rem; color:var(--gold); margin-bottom:8px;">Payment History Logs (${historyList.length})</h4>
+          ${historyHtml}
+        </div>
+
+        <a href="${whatsappUrl}" target="_blank" class="btn-whatsapp">
+          💬 Chat with Bursar on WhatsApp
+        </a>
+
+        <div class="momo-instruction-box" style="margin-top:12px;">
+          <strong style="color:var(--gold); display:block; margin-bottom:4px;">📱 MTN Mobile Money Payment:</strong>
+          Dial <strong>*165*3#</strong> → Merchant Code <strong style="color:var(--text-main);">#448910</strong> → Ref: <strong style="color:var(--primary);">${activeLoggedInStudentId}</strong> → Enter Amount & PIN.
+        </div>
+      `;
+    }
+
+    function verifyAdminPin() {
+      const entered = document.getElementById("adminPinInput").value.trim();
+      const errorEl = document.getElementById("pinError");
+      if (entered === portalAdminPin) {
+        errorEl.style.display = "none";
+        document.getElementById("adminLoginCard").style.display = "none";
+        document.getElementById("adminDashboard").style.display = "block";
+        document.getElementById("adminPinInput").value = "";
+        populatePeriodSelectors();
+        document.getElementById("termStartInput").value = TERM_SETTINGS.startDate;
+        document.getElementById("termEndInput").value = TERM_SETTINGS.endDate;
+        document.getElementById("firebaseDbUrl").value = firebaseDbUrl;
+        renderAll();
+      } else {
+        errorEl.style.display = "block";
+      }
+    }
+
+    function logoutAdmin() {
+      document.getElementById("adminDashboard").style.display = "none";
+      document.getElementById("adminLoginCard").style.display = "block";
+      closeTools();
+    }
+
+    function openTool(toolId) {
+      document.getElementById("adminMenuHub").style.display = "none";
+      document.querySelectorAll(".tool-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById(toolId).classList.add("active");
+      populatePeriodSelectors();
+      if (toolId === "tool-student-list") renderStudentListTable();
+      if (toolId === "tool-data") renderMasterDataTable();
+      if (toolId === "tool-roster" || toolId === "tool-manage-notices") renderAdminLists();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeTools() {
+      document.querySelectorAll(".tool-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("adminMenuHub").style.display = "block";
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function addNewAcademicYear(e) {
+      e.preventDefault();
+      const yearStr = document.getElementById("newYearInput").value.trim();
+      if (!/^\d{4}$/.test(yearStr)) { showToast("Enter a valid 4-digit year."); return; }
+      if (ACADEMIC_DATA[yearStr]) { showToast(`Year ${yearStr} already exists!`); return; }
+
+      ACADEMIC_DATA[yearStr] = { "Term I": {}, "Term II": {}, "Term III": {} };
+      TERM_SETTINGS.activeYear = yearStr;
+      TERM_SETTINGS.activeTerm = "Term I";
+      viewYear = yearStr;
+      viewTerm = "Term I";
+      document.getElementById("newYearInput").value = "";
+      syncStorage();
+      showToast(`Added Academic Year ${yearStr}!`);
+    }
+
+    function updateAdminPin(e) {
+      e.preventDefault();
+      const current = document.getElementById("currentPin").value.trim();
+      const newP = document.getElementById("newPin").value.trim();
+      if (current !== portalAdminPin) { showToast("Incorrect current PIN!"); return; }
+      if (newP.length < 4) { showToast("PIN must be at least 4 digits."); return; }
+      portalAdminPin = newP;
+      localStorage.setItem("portal_admin_pin", portalAdminPin);
+      showToast("Bursar PIN updated!");
+      e.target.reset();
+    }
+
+    function updateTermSettings(e) {
+      e.preventDefault();
+      TERM_SETTINGS.activeYear = document.getElementById("settingsActiveYearSelect").value;
+      TERM_SETTINGS.activeTerm = document.getElementById("settingsActiveTermSelect").value;
+      TERM_SETTINGS.startDate = document.getElementById("termStartInput").value;
+      TERM_SETTINGS.endDate = document.getElementById("termEndInput").value;
+      viewYear = TERM_SETTINGS.activeYear;
+      viewTerm = TERM_SETTINGS.activeTerm;
+      syncStorage();
+      showToast("Term settings saved!");
+    }
+
+    function saveFeeStructure(e) {
+      e.preventDefault();
+      FEE_STRUCTURE.forEach((row, idx) => {
+        row.day = document.getElementById(`feeDay-${idx}`).value;
+        row.boarding = document.getElementById(`feeBoarding-${idx}`).value;
+      });
+      syncStorage();
+      showToast("Fee structure updated!");
+    }
+
+    function saveFirebaseConfig(e) {
+      e.preventDefault();
+      firebaseDbUrl = document.getElementById("firebaseDbUrl").value.trim();
+      localStorage.setItem("portal_firebase_db_url", firebaseDbUrl);
+      initFirebase();
+      showToast("Firebase connected!");
+    }
+
+    function submitRegistration(e) {
+      e.preventDefault();
+      const targetYear = document.getElementById("regYearSelect").value || viewYear;
+      const targetTerm = document.getElementById("regTermSelect").value || viewTerm;
+      const name = document.getElementById("studentName").value.trim();
+      const course = document.getElementById("studentCourse").value;
+      const section = document.getElementById("studySection").value;
+      const amountPaid = Number(document.getElementById("initialPaid").value) || 0;
+      const phone = document.getElementById("parentPhone").value.trim();
+      const prev = document.getElementById("prevSchool").value.trim();
+
+      const records = getTermStudentRecords(targetYear, targetTerm);
+      const existingNums = Object.keys(records).map(id => parseInt(id.replace("STU-", ""), 10)).filter(n => !isNaN(n));
+      const newId = `STU-${existingNums.length > 0 ? Math.max(...existingNums) + 1 : 101}`;
+
+      const isBoarding = section === "Boarding";
+      const totalBilled = course.includes("S.5") ? (isBoarding ? 720000 : 380000) : course.includes("Certificate") ? (isBoarding ? 600000 : 350000) : (isBoarding ? 650000 : 320000);
+      const dateStr = getCurrentDateStr();
+      const timestamp = getCurrentTimestamp();
+
+      records[newId] = {
+        name, class: `${course} - ${section}`, regDate: dateStr,
+        totalBilled, amountPaid, phone, prevSchool: prev, lastUpdated: dateStr,
+        history: amountPaid > 0 ? [{ timestamp, note: "Initial Payment", delta: amountPaid, totalAfter: amountPaid }] : []
+      };
+
+      viewYear = targetYear;
+      viewTerm = targetTerm;
+      syncStorage();
+      document.getElementById("admissionForm").reset();
+      showToast(`Registered ${name} (${newId}) with PIN: ${phone}`);
+      openTool("tool-data");
+    }
+
+    function recordFeePaymentUpdate(year, term, id, newTotalPaid, sourceLabel) {
+      const records = getTermStudentRecords(year, term);
+      const record = records[id];
+      if (!record) return;
+      const diff = newTotalPaid - (record.amountPaid || 0);
+      if (diff !== 0) {
+        if (!Array.isArray(record.history)) record.history = [];
+        record.history.unshift({ timestamp: getCurrentTimestamp(), note: sourceLabel, delta: diff, totalAfter: newTotalPaid });
+      }
+      record.amountPaid = newTotalPaid;
+      record.lastUpdated = getCurrentDateStr();
+    }
+
+    function lookupFees() {
+      const rawId = document.getElementById("studentIdInput").value.trim().toUpperCase();
+      const selYear = document.getElementById("feeCheckerYearSelect").value || viewYear;
+      const selTerm = document.getElementById("feeCheckerTermSelect").value || viewTerm;
+      const resultBox = document.getElementById("feeResultBox");
+      const records = getTermStudentRecords(selYear, selTerm);
+      const record = records[rawId];
+
+      resultBox.style.display = "block";
+      if (!record) {
+        resultBox.innerHTML = `<p style="color:var(--danger); font-size:0.9rem;">No record found for ID <strong>${rawId}</strong> in <strong>${selYear} • ${selTerm}</strong>.</p>`;
+        return;
+      }
+
+      const balance = Math.max(0, record.totalBilled - record.amountPaid);
+      const isCleared = balance <= 0;
+
+      resultBox.innerHTML = `
+        <div class="period-pill">📅 ${selYear} • ${selTerm}</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+          <strong style="font-size:1rem;">${record.name} (${rawId})</strong>
+          <span class="status-pill ${isCleared ? 'status-cleared' : 'status-balance'}">${isCleared ? 'CLEARED' : 'BALANCE DUE'}</span>
+        </div>
+        <div class="fee-row"><span style="color:var(--text-muted)">Class:</span><span>${record.class}</span></div>
+        <div class="fee-row"><span style="color:var(--text-muted)">Parent PIN/Phone:</span><span style="color:var(--gold);">${record.phone || 'Not Set'}</span></div>
+        <div class="fee-row"><span style="color:var(--text-muted)">Total Fees:</span><span>${formatMoney(record.totalBilled)}</span></div>
+        <div class="fee-row"><span style="color:var(--text-muted)">Paid:</span><span style="color:var(--primary)">${formatMoney(record.amountPaid)}</span></div>
+        <div class="fee-row"><strong>Balance:</strong><strong style="color:${isCleared ? 'var(--primary)' : 'var(--danger)'}">${formatMoney(balance)}</strong></div>
+        
+        <div style="margin-top: 14px;">
+          <button type="button" class="${isCleared ? 'btn-disabled' : 'btn-secondary'}" ${isCleared ? 'disabled' : ''} onclick="toggleUpdateForm()">✏️ Update Fees Paid</button>
+        </div>
+
+        <div class="inline-update-box" id="inlineUpdateFormContainer">
+          <form onsubmit="updateCheckedStudentFees(event, '${selYear}', '${selTerm}', '${rawId}')">
+            <div class="form-group"><label>Total Amount Paid (UGX)</label><input type="number" id="updAmountPaid" required min="0" value="${record.amountPaid}" /></div>
+            <button type="submit" class="btn-primary">Save Changes</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function toggleUpdateForm() {
+      const c = document.getElementById("inlineUpdateFormContainer");
+      c.style.display = c.style.display === "block" ? "none" : "block";
+    }
+
+    function updateCheckedStudentFees(e, year, term, id) {
+      e.preventDefault();
+      const newPaid = Number(document.getElementById("updAmountPaid").value);
+      recordFeePaymentUpdate(year, term, id, newPaid, "Bursar Update");
+      syncStorage();
+      lookupFees();
+      showToast("Fees updated successfully");
+    }
+
+    function renderStudentListTable() {
+      const tbody = document.getElementById("studentListTableBody");
+      const tfoot = document.getElementById("studentListTableFoot");
+      const records = getTermStudentRecords(viewYear, viewTerm);
+      const ids = Object.keys(records);
+
+      if (ids.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="color:var(--text-muted); text-align:center;">No students found in <strong>${viewYear} • ${viewTerm}</strong>.</td></tr>`;
+        tfoot.innerHTML = "";
+        return;
+      }
+
+      let overallPaid = 0, overallBalance = 0;
+      tbody.innerHTML = ids.map(id => {
+        const s = records[id];
+        const paid = Number(s.amountPaid) || 0;
+        const bal = Math.max(0, (Number(s.totalBilled) || 0) - paid);
+        overallPaid += paid;
+        overallBalance += bal;
+        return `
+          <tr>
+            <td><strong>${s.name}</strong><br><span style="font-size:0.74rem; color:var(--text-muted);">${id} • ${s.class}</span></td>
+            <td><span class="status-pill ${bal <= 0 ? 'status-cleared' : 'status-balance'}">${bal <= 0 ? 'CLEARED' : 'NOT CLEARED'}</span></td>
+            <td style="color:var(--primary);">${formatMoney(paid)}</td>
+            <td style="color:${bal <= 0 ? 'var(--text-muted)' : 'var(--danger)'};">${formatMoney(bal)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      tfoot.innerHTML = `<tr><td colspan="2" style="color:var(--gold);">TOTAL (${ids.length} Students)</td><td style="color:var(--primary);">${formatMoney(overallPaid)}</td><td style="color:var(--danger);">${formatMoney(overallBalance)}</td></tr>`;
+    }
+
+    function renderAdminLists() {
+      const rosterEl = document.getElementById("adminStudentRoster");
+      const records = getTermStudentRecords(viewYear, viewTerm);
+      const ids = Object.keys(records);
+
+      if (ids.length === 0) {
+        rosterEl.innerHTML = `<p style="color:var(--text-muted); font-size:0.85rem;">No student records in <strong>${viewYear} • ${viewTerm}</strong>.</p>`;
+      } else {
+        rosterEl.innerHTML = ids.map(id => {
+          const s = records[id];
+          const bal = Math.max(0, s.totalBilled - s.amountPaid);
+          const isCleared = bal <= 0;
+
+          const reminderText = encodeURIComponent(`Dear Parent, this is a reminder from St. Jude High School regarding ${s.name} (${id}) for ${viewYear} ${viewTerm}. Outstanding fee balance is ${formatMoney(bal)}. Please clear via MTN MoMo #448910.`);
+          const whatsappReminderUrl = s.phone ? `https://wa.me/${s.phone}?text=${reminderText}` : `#`;
+
+          return `
+            <div class="roster-wrapper">
+              <div class="roster-item">
+                <div class="roster-info">
+                  <h4>${id} • ${s.name}</h4>
+                  <p>${s.class} | Bal: <strong style="color:${isCleared ? 'var(--primary)' : 'var(--danger)'}">${formatMoney(bal)}</strong></p>
+                </div>
+                <div class="roster-actions">
+                  <button class="${isCleared ? 'btn-disabled' : 'btn-secondary'}" ${isCleared ? 'disabled' : ''} style="padding:5px 9px; font-size:0.75rem;" onclick="toggleRosterPanel('${id}', 'update')">Update</button>
+                  <a href="${whatsappReminderUrl}" target="_blank" class="btn-whatsapp" style="width:auto; margin-top:0; padding:5px 10px; font-size:0.75rem;" ${!s.phone ? 'onclick="alert(\'No phone number saved\'); return false;"' : ''}>💬 WhatsApp</a>
+                  <button class="btn-danger" onclick="deleteStudent('${id}')">Del</button>
+                </div>
+              </div>
+
+              <div class="inline-update-box" id="rosterUpdateBox-${id}">
+                <form onsubmit="saveRosterStudentFees(event, '${id}')">
+                  <div class="form-group"><label>Amount Paid (UGX)</label><input type="number" id="rosterPaid-${id}" required min="0" value="${s.amountPaid}" /></div>
+                  <button type="submit" class="btn-primary" style="padding:8px;">Save</button>
+                </form>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const adminNoticeEl = document.getElementById("adminNoticeList");
+      adminNoticeEl.innerHTML = ANNOUNCEMENTS.length === 0 ? `<p style="color:var(--text-muted); font-size:0.85rem;">No active notices.</p>` : ANNOUNCEMENTS.map((item, idx) => `
+        <div class="roster-wrapper">
+          <div class="roster-item">
+            <div class="roster-info">
+              <h4>${item.title}</h4>
+              <p>${item.date}</p>
+              ${item.image ? `<img src="${item.image}" alt="thumb" style="width:50px; height:50px; object-fit:cover; border-radius:4px; margin-top:4px;" />` : ''}
+            </div>
+            <div><button class="btn-danger" onclick="deleteNotice(${idx})">Remove</button></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleRosterPanel(id, type) {
+      const box = document.getElementById(`rosterUpdateBox-${id}`);
+      if (box) box.style.display = box.style.display === "block" ? "none" : "block";
+    }
+
+    function saveRosterStudentFees(e, id) {
+      e.preventDefault();
+      const newPaid = Number(document.getElementById(`rosterPaid-${id}`).value);
+      recordFeePaymentUpdate(viewYear, viewTerm, id, newPaid, "Roster Update");
+      syncStorage();
+      showToast("Fees updated");
+    }
+
+    function deleteStudent(id) {
+      const records = getTermStudentRecords(viewYear, viewTerm);
+      openConfirmModal("Delete Student?", `Permanently remove ${id}?`, () => {
+        delete records[id];
+        syncStorage();
+        showToast("Student deleted");
+      });
+    }
+
+    function publishAnnouncement(e) {
+      e.preventDefault();
+      const imageUrl = document.getElementById("noticeImageInput").value.trim();
+
+      ANNOUNCEMENTS.unshift({
+        date: `${document.getElementById("noticeDateInput").value} • ${document.getElementById("noticeTag").value}`,
+        title: document.getElementById("noticeTitleInput").value.trim(),
+        body: document.getElementById("noticeBodyInput").value.trim(),
+        image: imageUrl
+      });
+
+      syncStorage();
+      document.getElementById("noticeForm").reset();
+      document.getElementById("noticeDateInput").value = getCurrentDateStr();
+      showToast("Notice published with image!");
+      closeTools();
+    }
+
+    function deleteNotice(index) {
+      openConfirmModal("Remove Notice?", "Delete this announcement?", () => {
+        ANNOUNCEMENTS.splice(index, 1);
+        syncStorage();
+        showToast("Notice removed");
+      });
+    }
+  </script>
+</body>
+</html>
