@@ -225,6 +225,24 @@
       outline: none;
     }
 
+    input[type="file"] {
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    input[type="file"]::file-selector-button {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--primary);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.78rem;
+      margin-right: 10px;
+      cursor: pointer;
+    }
+
     input:focus, select:focus, textarea:focus {
       border-color: var(--primary);
     }
@@ -234,6 +252,27 @@
       color: var(--text-muted);
       cursor: not-allowed;
       opacity: 0.7;
+    }
+
+    /* Image Attachment Preview */
+    .photo-preview-wrap {
+      margin-top: 10px;
+      display: none;
+      position: relative;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .photo-preview-wrap img {
+      max-width: 100%;
+      max-height: 180px;
+      border-radius: 7px;
+      object-fit: cover;
+      display: block;
+      margin: 0 auto 8px;
     }
 
     /* Year & Term Filter Bar */
@@ -560,7 +599,7 @@
 
     .notice-img {
       width: 100%;
-      max-height: clamp(160px, 36vw, 220px);
+      max-height: clamp(160px, 36vw, 240px);
       object-fit: cover;
       border-radius: 8px;
       margin-top: 10px;
@@ -1026,7 +1065,7 @@
           <div id="adminStudentRoster"></div>
         </div>
 
-        <!-- TOOL 5: PUBLISH NOTICE WITH IMAGE -->
+        <!-- TOOL 5: PUBLISH NOTICE WITH PHOTO ATTACHMENT -->
         <div id="tool-publish" class="tool-panel card">
           <div class="back-bar">
             <h2>Publish Noticeboard Update</h2>
@@ -1057,8 +1096,12 @@
               <textarea id="noticeBodyInput" rows="3" required placeholder="Write announcement details here..."></textarea>
             </div>
             <div class="form-group">
-              <label>Image URL (Optional)</label>
-              <input type="url" id="noticeImageInput" placeholder="https://example.com/photo.jpg" />
+              <label for="noticePhotoFile">Attach Photo (Optional)</label>
+              <input type="file" id="noticePhotoFile" accept="image/*" onchange="handleNoticePhotoSelect(event)" />
+              <div id="noticePhotoPreviewWrap" class="photo-preview-wrap">
+                <img id="noticePhotoPreviewImg" src="" alt="Attached photo preview" />
+                <button type="button" class="btn-danger" onclick="clearNoticePhoto()">✕ Remove Photo</button>
+              </div>
             </div>
             <button type="submit" class="btn-primary">Publish to Noticeboard</button>
           </form>
@@ -1115,6 +1158,7 @@
 
     let portalAdminPin = localStorage.getItem("portal_admin_pin") || SCHOOL_CONFIG.defaultPin;
     let activeLoggedInStudentId = null;
+    let attachedNoticePhotoDataUrl = "";
 
     let TERM_SETTINGS = JSON.parse(localStorage.getItem("portal_term_settings")) || {
       activeYear: "2026",
@@ -1224,7 +1268,6 @@
 
     let ACADEMIC_DATA = loadAcademicData();
     let ANNOUNCEMENTS = JSON.parse(localStorage.getItem("portal_notices")) || DEFAULT_ANNOUNCEMENTS;
-    let ARCHIVED_TERMS = JSON.parse(localStorage.getItem("portal_archived_terms")) || [];
 
     let viewYear = TERM_SETTINGS.activeYear;
     let viewTerm = TERM_SETTINGS.activeTerm;
@@ -1256,10 +1299,15 @@
 
     function syncStorage() {
       ACADEMIC_DATA = normalizeAcademicData(ACADEMIC_DATA);
-      localStorage.setItem("portal_academic_data", JSON.stringify(ACADEMIC_DATA));
-      localStorage.setItem("portal_notices", JSON.stringify(ANNOUNCEMENTS));
-      localStorage.setItem("portal_term_settings", JSON.stringify(TERM_SETTINGS));
-      localStorage.setItem("portal_fee_structure", JSON.stringify(FEE_STRUCTURE));
+      try {
+        localStorage.setItem("portal_academic_data", JSON.stringify(ACADEMIC_DATA));
+        localStorage.setItem("portal_notices", JSON.stringify(ANNOUNCEMENTS));
+        localStorage.setItem("portal_term_settings", JSON.stringify(TERM_SETTINGS));
+        localStorage.setItem("portal_fee_structure", JSON.stringify(FEE_STRUCTURE));
+      } catch (err) {
+        showToast("Storage full! Try removing old photo notices.");
+        console.error(err);
+      }
 
       if (firebaseDatabase) {
         firebaseDatabase.ref("portal_data").set({
@@ -1407,7 +1455,7 @@
           <div class="notice-date">${item.date}</div>
           <div class="notice-title">${item.title}</div>
           <div class="notice-body">${item.body}</div>
-          ${item.image ? `<img src="${item.image}" alt="Notice image" class="notice-img" onerror="this.style.display='none'" />` : ''}
+          ${item.image ? `<img src="${item.image}" alt="Notice attachment" class="notice-img" onerror="this.style.display='none'" />` : ''}
         </div>
       `).join("");
     }
@@ -1913,21 +1961,72 @@
       });
     }
 
+    /* Handle Photo Attachment & Compression */
+    function handleNoticePhotoSelect(e) {
+      const file = e.target.files[0];
+      if (!file) {
+        clearNoticePhoto();
+        return;
+      }
+
+      if (!file.type.startsWith("image/")) {
+        showToast("Please select a valid image file.");
+        clearNoticePhoto();
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const img = new Image();
+        img.onload = function() {
+          // Compress & resize image to keep localStorage & Firebase lightweight
+          const maxWidth = 800;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+
+          attachedNoticePhotoDataUrl = canvas.toDataURL("image/jpeg", 0.75);
+          document.getElementById("noticePhotoPreviewImg").src = attachedNoticePhotoDataUrl;
+          document.getElementById("noticePhotoPreviewWrap").style.display = "block";
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearNoticePhoto() {
+      attachedNoticePhotoDataUrl = "";
+      const fileInput = document.getElementById("noticePhotoFile");
+      if (fileInput) fileInput.value = "";
+      document.getElementById("noticePhotoPreviewImg").src = "";
+      document.getElementById("noticePhotoPreviewWrap").style.display = "none";
+    }
+
     function publishAnnouncement(e) {
       e.preventDefault();
-      const imageUrl = document.getElementById("noticeImageInput").value.trim();
 
       ANNOUNCEMENTS.unshift({
         date: `${document.getElementById("noticeDateInput").value} • ${document.getElementById("noticeTag").value}`,
         title: document.getElementById("noticeTitleInput").value.trim(),
         body: document.getElementById("noticeBodyInput").value.trim(),
-        image: imageUrl
+        image: attachedNoticePhotoDataUrl
       });
 
       syncStorage();
       document.getElementById("noticeForm").reset();
+      clearNoticePhoto();
       document.getElementById("noticeDateInput").value = getCurrentDateStr();
-      showToast("Notice published with image!");
+      showToast("Notice published!");
       closeTools();
     }
 
